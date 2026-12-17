@@ -1647,15 +1647,30 @@
           }
         }
 
-        // All image src values can be either HTTPS URLs or paths relative to the JSON file.
-        function resolveLectureImage(src, jsonUrl) {
-          if (typeof src !== 'string' || !src.trim()) return ''
-          try {
-            const imageUrl = new URL(src.trim(), jsonUrl || window.location.href)
-            if (imageUrl.protocol !== 'https:' && imageUrl.protocol !== 'http:') return ''
-            return imageUrl.href
-          } catch { return '' }
-        }
+       
+function resolveLectureImage(src, jsonUrl) {
+  if (typeof src !== 'string' || !src.trim()) return ''
+
+  const value = src.trim()
+
+  // Если уже указан полный URL — используем его напрямую.
+  if (/^https?:\/\//i.test(value)) {
+    return value
+  }
+
+  // Убираем имя бакета из пути, если оно случайно указано.
+  const path = value
+    .replace(/^\/+/, '')
+    .replace(/^image\//, '')
+
+  // Получаем публичную ссылку из Supabase Storage.
+  const { data } = client.storage
+    .from('image')
+    .getPublicUrl(path)
+
+  return data?.publicUrl || ''
+}
+
 
         function lectureText(value) {
           return String(value ?? '').replace(/[&<>"']/g, ch => ({
