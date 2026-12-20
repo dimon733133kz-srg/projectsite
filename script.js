@@ -1,12 +1,6 @@
-/*
- * Общий JavaScript всех страниц — курсовой проект.
- * На каждой странице запускается только её собственный блок.
- * Внешний supabase-js подключается в HTML до этого файла.
- */
 (function () {
   'use strict';
   const page = document.body?.dataset.page || location.pathname.split('/').pop().replace('.html', '') || 'index';
-  // Global theme: default is light. Only a saved 'dark' preference enables it.
   try { document.body.classList.toggle('dark', localStorage.getItem('theme') === 'dark'); } catch {}
 
   if (page === "games") {
@@ -1648,27 +1642,18 @@
         }
 
        
-function resolveLectureImage(src, jsonUrl) {
+function resolveLectureImage(src) {
   if (typeof src !== 'string' || !src.trim()) return ''
 
-  const value = src.trim()
+  const url = src.trim()
 
-  // Если уже указан полный URL — используем его напрямую.
-  if (/^https?:\/\//i.test(value)) {
-    return value
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return ''
+    return parsed.href
+  } catch {
+    return ''
   }
-
-  // Убираем имя бакета из пути, если оно случайно указано.
-  const path = value
-    .replace(/^\/+/, '')
-    .replace(/^image\//, '')
-
-  // Получаем публичную ссылку из Supabase Storage.
-  const { data } = client.storage
-    .from('image')
-    .getPublicUrl(path)
-
-  return data?.publicUrl || ''
 }
 
 
