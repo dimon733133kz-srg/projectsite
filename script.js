@@ -125,7 +125,7 @@
             <div class="games-grid u-ac3f11f2e">
               <button class="game-card" onclick="showCompiler()">
                 <div class="game-card-icon">🐍</div>
-                <div class="game-card-title">Компилятор</div>
+                <div class="game-card-title">Интерпретатор</div>
                 <div class="game-card-desc">Реши задачи на Python или просто попробуй код</div>
               </button>
               <button class="game-card" onclick="showTypingSetup()">
